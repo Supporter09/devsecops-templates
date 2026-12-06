@@ -1,0 +1,103 @@
+name: Reusable NetSec & Lab IaC Checks
+
+on:
+  workflow_call:
+    inputs:
+      check-docker:
+        description: "Lint Dockerfiles with Hadolint"
+        type: boolean
+        default: true
+      check-iac:
+        description: "Scan Docker Compose / Terraform / K8s manifests with Trivy config"
+        type: boolean
+        default: true
+      upload-sarif:
+        description: "Upload IaC SARIF report to GitHub Security tab"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  hadolint:
+    name: Dockerfile Lint (Hadolint)
+    if: inputs.check-docker
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Find Dockerfiles
+        id: docker
+        run: |
+          files=$(find . -not -path './.git/*' \( -name 'Dockerfile' -o -name 'Dockerfile.*' -o -name '*.Dockerfile' \) | tr '\n' ' ')
+          echo "files=${files}" >> "$GITHUB_OUTPUT"
+
+      - name: Run Hadolint
+        if: steps.docker.outputs.files != ''
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          recursive: true
+          failure-threshold: error
+
+      - name: No Dockerfiles notice
+        if: steps.docker.outputs.files == ''
+        run: echo "No Dockerfiles detected — skipping Hadolint."
+
+  iac-misconfig:
+    name: IaC & Lab Config Scan (Trivy)
+    if: inputs.check-iac
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run Trivy Config Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: .
+          format: sarif
+          output: trivy-config.sarif
+          severity: HIGH,CRITICAL
+          exit-code: "0"
+
+      - name: Upload SARIF
+        if: inputs.upload-sarif && hashFiles('trivy-config.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-config.sarif
+          category: trivy-config
+
+  ids-rules-check:
+    name: IDS/IPS Rules Sanity Check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Suricata/Snort .rules files
+        run: |
+          rules=$(find . -not -path './.git/*' -name '*.rules')
+          if [ -z "$rules" ]; then
+            echo "No .rules files detected — skipping IDS rule check."
+            exit 0
+          fi
+          failed=0
+          for f in $rules; do
+            echo "Checking syntax structure of $f..."
+            if grep -nEv '^\s*(#|$|(alert|log|pass|drop|reject|rejectsrc|rejectdst|rejectboth)\s+)' "$f"; then
+              echo "::error file=${f}::Malformed rule line detected."
+              failed=1
+            fi
+          done
+          exit "$failed"

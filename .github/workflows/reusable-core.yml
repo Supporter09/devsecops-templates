@@ -1,0 +1,160 @@
+name: Reusable DevSecOps Core
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        description: "Python version for linting and unit tests"
+        type: string
+        default: "3.12"
+      run-tests:
+        description: "Run pytest if test files exist"
+        type: boolean
+        default: true
+      run-trivy:
+        description: "Run Trivy filesystem SCA scan"
+        type: boolean
+        default: true
+      trivy-severity:
+        description: "Severities to fail Trivy scan on"
+        type: string
+        default: "HIGH,CRITICAL"
+      upload-sarif:
+        description: "Upload SARIF results to GitHub Security tab"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  secrets:
+    name: Secret Scan (Gitleaks)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  lint-and-sast:
+    name: Lint & Lightweight SAST
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect file types
+        id: detect
+        run: |
+          echo "has_py=$(find . -not -path './.git/*' -name '*.py' | head -n 1 | wc -l)" >> "$GITHUB_OUTPUT"
+          echo "has_sh=$(find . -not -path './.git/*' -name '*.sh' | head -n 1 | wc -l)" >> "$GITHUB_OUTPUT"
+          echo "has_yaml=$(find . -not -path './.git/*' \( -name '*.yml' -o -name '*.yaml' \) | head -n 1 | wc -l)" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Python
+        if: steps.detect.outputs.has_py != '0' || steps.detect.outputs.has_yaml != '0'
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Python Lint & SAST (ruff + bandit)
+        if: steps.detect.outputs.has_py != '0'
+        run: |
+          pip install --quiet ruff bandit
+          ruff check .
+          ruff format --check .
+          bandit -r . -ll -q --exclude ./.git,./tests,./.venv
+
+      - name: Shell Lint (shellcheck)
+        if: steps.detect.outputs.has_sh != '0'
+        run: |
+          find . -not -path './.git/*' -name '*.sh' -print0 | xargs -0 -r shellcheck -S warning
+
+      - name: YAML Lint (yamllint)
+        if: steps.detect.outputs.has_yaml != '0'
+        run: |
+          pip install --quiet yamllint
+          yamllint -d "{extends: relaxed, rules: {line-length: {max: 140}, truthy: {allowed-values: ['true', 'false', 'on']}}}" .
+
+  sca-trivy:
+    name: Dependency & Misconfig Scan (Trivy)
+    if: inputs.run-trivy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run Trivy FS Scan (SARIF)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: sarif
+          output: trivy-fs.sarif
+          severity: ${{ inputs.trivy-severity }}
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Upload SARIF to GitHub Security
+        if: inputs.upload-sarif && hashFiles('trivy-fs.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-fs.sarif
+          category: trivy-fs
+
+      - name: Enforce Trivy Gate
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: table
+          severity: ${{ inputs.trivy-severity }}
+          ignore-unfixed: true
+          exit-code: "1"
+
+  unit-tests:
+    name: Unit Tests (pytest)
+    if: inputs.run-tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check for pytest files
+        id: tests
+        run: |
+          count=$(find . -not -path './.git/*' \( -name 'test_*.py' -o -name '*_test.py' \) | wc -l)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Python
+        if: steps.tests.outputs.count != '0'
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Install dependencies & run pytest
+        if: steps.tests.outputs.count != '0'
+        run: |
+          pip install --quiet pytest pytest-cov
+          if [ -f requirements.txt ]; then pip install --quiet -r requirements.txt; fi
+          if [ -f pyproject.toml ]; then pip install --quiet -e . || true; fi
+          pytest -v
+
+      - name: No tests notice
+        if: steps.tests.outputs.count == '0'
+        run: echo "No pytest files detected — skipping unit tests."

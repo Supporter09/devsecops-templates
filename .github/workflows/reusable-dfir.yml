@@ -1,0 +1,88 @@
+name: Reusable Malware Analysis & DFIR Guard
+
+on:
+  workflow_call:
+    inputs:
+      block-raw-binaries:
+        description: "Fail if raw unencrypted executables (PE/ELF/Mach-O) are committed"
+        type: boolean
+        default: true
+      max-file-mb:
+        description: "Maximum allowed tracked file size in MB"
+        type: number
+        default: 25
+
+permissions:
+  contents: read
+
+jobs:
+  repo-safety:
+    name: DFIR / Malware Repo Safety Guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Block Raw Live Binaries
+        if: inputs.block-raw-binaries
+        run: |
+          set -euo pipefail
+          failed=0
+          while IFS= read -r -d '' file; do
+            case "${file,,}" in
+              *.exe|*.dll|*.scr|*.msi|*.elf|*.so|*.dylib)
+                echo "::error file=${file}::Raw binary extension detected. Package samples in password-protected zip (password: infected)."
+                failed=1
+                continue
+                ;;
+            esac
+            ftype=$(file -b "$file" || true)
+            if echo "$ftype" | grep -Eqi '^(PE32|PE32\+|MS-DOS executable|ELF [0-9]+-bit|Mach-O)'; then
+              echo "::error file=${file}::Raw executable binary detected (${ftype}). Encrypt before committing."
+              failed=1
+            fi
+          done < <(git ls-files -z)
+          exit "$failed"
+
+      - name: Enforce Max Tracked File Size
+        run: |
+          set -euo pipefail
+          max_bytes=$(( ${{ inputs.max-file-mb }} * 1024 * 1024 ))
+          failed=0
+          while IFS= read -r -d '' file; do
+            [ -f "$file" ] || continue
+            size=$(stat -c%s "$file")
+            if [ "$size" -gt "$max_bytes" ]; then
+              echo "::error file=${file}::File size (${size} bytes) exceeds ${{ inputs.max-file-mb }}MB limit."
+              failed=1
+            fi
+          done < <(git ls-files -z)
+          exit "$failed"
+
+  yara-validate:
+    name: Validate YARA Rules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect YARA rules
+        id: yara
+        run: |
+          count=$(find . -not -path './.git/*' \( -name '*.yar' -o -name '*.yara' \) | wc -l)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+      - name: Compile-check YARA rules
+        if: steps.yara.outputs.count != '0'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq yara
+          while IFS= read -r -d '' rule; do
+            echo "Validating ${rule}..."
+            yarac "$rule" /tmp/rule.compiled
+          done < <(find . -not -path './.git/*' \( -name '*.yar' -o -name '*.yara' \) -print0)
+          rm -f /tmp/rule.compiled
+
+      - name: No YARA rules notice
+        if: steps.yara.outputs.count == '0'
+        run: echo "No .yar/.yara files detected — skipping YARA check."

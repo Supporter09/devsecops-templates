@@ -7,8 +7,8 @@
     <mxCell id="z1" value="&lt;b&gt;Local&lt;/b&gt;" style="swimlane;startSize=26;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;fontColor=#1e293b;" vertex="1" parent="1">
       <mxGeometry x="20" y="20" width="150" height="350" as="geometry"/>
     </mxCell>
-    <mxCell id="n_dev" value="&lt;b&gt;Dev&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;pre-commit&lt;/font&gt;" style="shape=image;html=1;verticalAlign=top;verticalLabelPosition=bottom;labelBackgroundColor=none;imageAspect=0;aspect=fixed;image=https://icons.diagrams.net/assets/devices/1/Device_Laptop.svg;" vertex="1" parent="z1">
-      <mxGeometry x="47" y="55" width="56" height="37" as="geometry"/>
+    <mxCell id="n_dev" value="&lt;b&gt;Dev&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;pre-commit&lt;/font&gt;" style="sketch=0;outlineConnect=0;fontColor=#1e293b;gradientColor=none;fillColor=#334155;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.client;" vertex="1" parent="z1">
+      <mxGeometry x="51" y="54" width="48" height="46" as="geometry"/>
     </mxCell>
     <mxCell id="n_push" value="&lt;b&gt;Push Protection&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;Secret Gate&lt;/font&gt;" style="sketch=0;pointerEvents=1;shadow=0;dashed=0;html=1;strokeColor=none;fillColor=#505050;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;align=center;shape=mxgraph.office.security.lock_with_key_security_orange;" vertex="1" parent="z1">
       <mxGeometry x="56" y="210" width="38" height="46" as="geometry"/>
@@ -20,11 +20,11 @@
     <mxCell id="z2" value="&lt;b&gt;GitHub&lt;/b&gt;" style="swimlane;startSize=26;rounded=1;whiteSpace=wrap;html=1;fillColor=#eef2ff;strokeColor=#4f46e5;fontColor=#1e1b4b;" vertex="1" parent="1">
       <mxGeometry x="210" y="20" width="160" height="350" as="geometry"/>
     </mxCell>
-    <mxCell id="n_repo" value="&lt;b&gt;Security Repos&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;Malware • DFIR • NetSec&lt;/font&gt;" style="shape=image;html=1;verticalAlign=top;verticalLabelPosition=bottom;labelBackgroundColor=none;imageAspect=0;aspect=fixed;image=https://icons.diagrams.net/assets/developer/1/GitHub.svg;" vertex="1" parent="z2">
+    <mxCell id="n_repo" value="&lt;b&gt;Security Repos&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;Malware • DFIR • NetSec&lt;/font&gt;" style="verticalLabelPosition=bottom;html=1;verticalAlign=top;align=center;strokeColor=none;fillColor=#1e293b;shape=mxgraph.azure.github_code;pointerEvents=1;" vertex="1" parent="z2">
       <mxGeometry x="57" y="52" width="46" height="46" as="geometry"/>
     </mxCell>
-    <mxCell id="n_pr" value="&lt;b&gt;PR Gate&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;Dependabot • Rules&lt;/font&gt;" style="shape=image;html=1;verticalAlign=top;verticalLabelPosition=bottom;labelBackgroundColor=none;imageAspect=0;aspect=fixed;image=https://icons.diagrams.net/assets/developer/1/Pull_Request.svg;" vertex="1" parent="z2">
-      <mxGeometry x="59" y="212" width="42" height="44" as="geometry"/>
+    <mxCell id="n_pr" value="&lt;b&gt;PR Gate&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;Dependabot • Rules&lt;/font&gt;" style="shape=mxgraph.atlassian2.icon;html=1;aspect=fixed;strokeColor=none;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;align=center;atlassian2Icon=mxgraph.atlassian2.object_pull_request;tileColor=#4BCE97;fillColor=#1e293b;" vertex="1" parent="z2">
+      <mxGeometry x="58" y="212" width="44" height="44" as="geometry"/>
     </mxCell>
     <mxCell id="e_pr_repo" value="PR" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#4f46e5;fontSize=10;" edge="1" source="n_pr" target="n_repo" parent="z2">
       <mxGeometry relative="1" as="geometry"/>
@@ -46,7 +46,7 @@
     <mxCell id="n_sast" value="&lt;b&gt;SAST / SCA&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;Semgrep • Trivy&lt;/font&gt;" style="outlineConnect=0;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;shape=mxgraph.aws3.shield;fillColor=#2563eb;gradientColor=none;" vertex="1" parent="z3_core">
       <mxGeometry x="250" y="36" width="44" height="40" as="geometry"/>
     </mxCell>
-    <mxCell id="n_test" value="&lt;b&gt;Tests&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;pytest&lt;/font&gt;" style="image;aspect=fixed;perimeter=ellipsePerimeter;html=1;align=center;shadow=0;dashed=0;labelBackgroundColor=none;fontSize=12;spacingTop=3;image=https://app.diagrams.net/img/lib/ibm/devops/build_test.svg;" vertex="1" parent="z3_core">
+    <mxCell id="n_test" value="&lt;b&gt;Tests&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;pytest&lt;/font&gt;" style="image;aspect=fixed;perimeter=ellipsePerimeter;html=1;align=center;shadow=0;dashed=0;labelBackgroundColor=none;fontSize=12;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/ibm/devops/build_test.svg;" vertex="1" parent="z3_core">
       <mxGeometry x="358" y="32" width="44" height="44" as="geometry"/>
     </mxCell>
 
@@ -63,7 +63,7 @@
     <mxCell id="z3_supply" value="&lt;b&gt;Supply Chain (Optional)&lt;/b&gt;" style="swimlane;startSize=22;rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;dashed=1;fontColor=#334155;" vertex="1" parent="z3">
       <mxGeometry x="15" y="294" width="440" height="88" as="geometry"/>
     </mxCell>
-    <mxCell id="n_docker" value="&lt;b&gt;Docker • SBOM • Cosign&lt;/b&gt;" style="image;sketch=0;aspect=fixed;html=1;align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=https://app.diagrams.net/img/lib/mscae/Docker.svg;" vertex="1" parent="z3_supply">
+    <mxCell id="n_docker" value="&lt;b&gt;Docker • SBOM • Cosign&lt;/b&gt;" style="image;sketch=0;aspect=fixed;html=1;align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/mscae/Docker.svg;" vertex="1" parent="z3_supply">
       <mxGeometry x="196" y="26" width="48" height="40" as="geometry"/>
     </mxCell>
 
@@ -76,18 +76,18 @@
     <mxCell id="n_checks" value="&lt;b&gt;PR Checks&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;Badges • Coverage&lt;/font&gt;" style="sketch=0;html=1;aspect=fixed;strokeColor=none;shadow=0;fillColor=#059669;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;shape=mxgraph.gcp2.check;" vertex="1" parent="z4">
       <mxGeometry x="57" y="186" width="46" height="38" as="geometry"/>
     </mxCell>
-    <mxCell id="n_ghcr" value="&lt;b&gt;GHCR&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;Signed Images&lt;/font&gt;" style="shape=image;html=1;verticalAlign=top;verticalLabelPosition=bottom;labelBackgroundColor=none;imageAspect=0;aspect=fixed;image=https://icons.diagrams.net/assets/azure/1/Azure_Container_Registry.svg;" vertex="1" parent="z4">
-      <mxGeometry x="57" y="308" width="46" height="42" as="geometry"/>
+    <mxCell id="n_ghcr" value="&lt;b&gt;GHCR&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;Signed Images&lt;/font&gt;" style="aspect=fixed;html=1;align=center;shadow=0;dashed=0;fillColor=#059669;strokeColor=none;verticalLabelPosition=bottom;verticalAlign=top;shape=mxgraph.alibaba_cloud.acr_cloud_container_registry;" vertex="1" parent="z4">
+      <mxGeometry x="59" y="308" width="42" height="48" as="geometry"/>
     </mxCell>
 
     <mxCell id="z5" value="&lt;b&gt;Phase 2 (Optional): Homelab Pull-based CD&lt;/b&gt;" style="swimlane;startSize=24;rounded=1;whiteSpace=wrap;html=1;fillColor=#fffbeb;strokeColor=#d97706;dashed=1;fontColor=#78350f;" vertex="1" parent="1">
-      <mxGeometry x="410" y="450" width="670" height="110" as="geometry"/>
+      <mxGeometry x="410" y="460" width="670" height="115" as="geometry"/>
     </mxCell>
     <mxCell id="n_homelab" value="&lt;b&gt;dell-e6430s&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;GitOps Pull&lt;/font&gt;" style="verticalLabelPosition=bottom;sketch=0;aspect=fixed;html=1;verticalAlign=top;strokeColor=none;align=center;outlineConnect=0;shape=mxgraph.citrix.1u_2u_server;" vertex="1" parent="z5">
-      <mxGeometry x="145" y="46" width="64" height="26" as="geometry"/>
+      <mxGeometry x="558" y="48" width="64" height="26" as="geometry"/>
     </mxCell>
-    <mxCell id="n_cf" value="&lt;b&gt;Cloudflare Tunnel&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;*.charliedev.uk&lt;/font&gt;" style="shape=image;html=1;verticalAlign=top;verticalLabelPosition=bottom;labelBackgroundColor=none;imageAspect=0;aspect=fixed;image=https://icons.diagrams.net/assets/font-awesome/1/Cloudflare_brand.svg;" vertex="1" parent="z5">
-      <mxGeometry x="465" y="34" width="52" height="42" as="geometry"/>
+    <mxCell id="n_cf" value="&lt;b&gt;Cloudflare Tunnel&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;*.charliedev.uk&lt;/font&gt;" style="aspect=fixed;html=1;align=center;shadow=0;dashed=0;fillColor=#F38020;strokeColor=none;verticalLabelPosition=bottom;verticalAlign=top;shape=mxgraph.alibaba_cloud.cloudap;" vertex="1" parent="z5">
+      <mxGeometry x="150" y="36" width="46" height="46" as="geometry"/>
     </mxCell>
     <mxCell id="e_hl_cf" value="Expose" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#d97706;dashed=1;fontSize=10;" edge="1" source="n_homelab" target="n_cf" parent="z5">
       <mxGeometry relative="1" as="geometry"/>

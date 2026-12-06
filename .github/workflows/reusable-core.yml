@@ -57,9 +57,11 @@ jobs:
       - name: Detect file types
         id: detect
         run: |
-          echo "has_py=$(find . -not -path './.git/*' -name '*.py' | head -n 1 | wc -l)" >> "$GITHUB_OUTPUT"
-          echo "has_sh=$(find . -not -path './.git/*' -name '*.sh' | head -n 1 | wc -l)" >> "$GITHUB_OUTPUT"
-          echo "has_yaml=$(find . -not -path './.git/*' \( -name '*.yml' -o -name '*.yaml' \) | head -n 1 | wc -l)" >> "$GITHUB_OUTPUT"
+          {
+            echo "has_py=$(find . -not -path './.git/*' -name '*.py' | head -n 1 | wc -l)"
+            echo "has_sh=$(find . -not -path './.git/*' -name '*.sh' | head -n 1 | wc -l)"
+            echo "has_yaml=$(find . -not -path './.git/*' \( -name '*.yml' -o -name '*.yaml' \) | head -n 1 | wc -l)"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Setup Python
         if: steps.detect.outputs.has_py != '0' || steps.detect.outputs.has_yaml != '0'
